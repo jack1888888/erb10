@@ -1,8 +1,9 @@
-{% extends "base.html" %}
-{% load humanize %}
-{% block content %}
 
-<!-- Showcase -->
+
+{% extends "base.html" %}
+{% load humanize  %}
+{% block content %}
+   <!-- Showcase -->
     <section id="showcase">
       <div class="container text-center">
         <div class="home-search p-5">
@@ -12,7 +13,7 @@
               Find top-rated eateries, explore local cuisine, and save your favorites in one place.
             </p>
             <div class="search">
-{% comment %} search {% endcomment %}
+              {% comment %} search {% endcomment %}
               <form action="search.html">
                 <!-- Form Row 1 -->
                 <div class="form-row">
@@ -89,41 +90,40 @@
         <div class="row">
         <!-- Listing 1 -->
          {% if listings %}
-         {% for listing in listings %}
+          {% for listing in listings %}
         <div class="col-md-6 col-lg-4 mb-4">
         <div class="card listing-preview">
-          <img src={{listing.photo_main.url}} class="card-img-top" alt="restaurant" />
+          {% comment %} home-1 {% endcomment%}
+            <img src={{listing.photo_main.url}} class="card-img-top" alt="restaurant" />
             <div class="card-img-overlay">
             <h2>
                 <span class="badge badge-danger text-white"
-                >{{listing.promo_badge_text| title}}</span>
+                >{{listing.promo_badge_text | title}}</span>
             </h2>
             </div>
             <div class="card-body">
                 <div class="listing-heading text-center">
-            <h4 class="text-danger">{{listing.title | title}}</h4>
-            <span class="badge badge-cuisine"
-            >{{listing.cuisine_choices | title}}</span>
-            <p class="text-muted"><i class="fas fa-map-marker-alt"></i> {{listing.district}}</p>
+            <h4 class="text-danger">{{listing.title | title}} </h4>
+            <span class="badge badge-cuisine">{{listing.cuisine_choices | title}}</span>
+            <p class="text-muted"><i class="fas fa-map-marker-alt"></i> {{listing.district | title}}</p>
             </div>
             <hr />
             <div class="row py-2 text-secondary">
-                <div class="col-6"><i class="fas fa-utensils"></i> {{listing.cuisine_choices}}</div>
+                <div class="col-6"><i class="fas fa-utensils"></i> {{listing.cuisine_choices | title}}</div>
                 <div class="col-6"><i class="fas fa-dollar-sign"></i>{{listing.price | intcomma}}</div>
             </div>
             <div class="row py-2 text-secondary">
-                <div class="col-6"><i class="fas fa-calendar-alt"></i> {% if listing.accepts_reservations %}Accepts{% else %}Walk-in{% endif %}</div>
+                <div class="col-6"><i class="fas fa-calendar-alt"></i>{% if listing.accept_reservation %} accepted {% else %} walk in only {% endif %}</div>
                 <div class="col-6"><i class="fas fa-star"></i> Cozy Ambiance</div>
             </div> 
             <div class="row py-2 text-secondary">
-                <div class="col-6"><i class="fas fa-wifi"></i> {% if listing.has_wifi %}Free Wifi{% else %}Not Ava.{% endif %}</div>
-                <div class="col-6"><i class="fas fa-motorcycle"></i> {% if listing.has_delivery %}Delivery{% else %}Not Ava.{% endif %}</div>
+                <div class="col-6"><i class="fas fa-wifi"></i> {% if listing.has_wifi %} Free Wifi {% else %} Not Available {% endif %}</div>
+                <div class="col-6"><i class="fas fa-motorcycle"></i> {{listing.has_delivery}}</div>
             </div>
             <div class="row py-2 text-secondary">
-                <div class="col-6"><i class="fas fa-star"></i> 4.8</div>
-                <div class="col-6"><i class="fas fa-clock"></i> {% if current_time >= listing.opening_hours %}Open{% else %}Closed{% endif %}</div>
+                <div class="col-6"><i class="fas fa-star"></i> {{listing.rating}}</div>
+                <div class="col-6"><i class="fas fa-clock"></i> {% if current_time >= listing.opening_hours %}Opened {% else %} Closed {% endif %}</div>
             </div>
-            {% comment %} listing {% endcomment %}
             <a href="listing.html" class="btn btn-danger btn-block mt-3">View Details</a>
             </div>
         </div>
@@ -131,10 +131,10 @@
         {% endfor %}
         {% else %}
         <div class="col-md-12">
-          <h2>No restaurant on the list !</h2>
+          <h2>No Restaurant on the list !</h2>
         </div>
         {% endif %}
-                  
+          
         </div>
       </div>
     </section>
@@ -160,23 +160,25 @@
                 <p class="text-muted mb-3">Top picks from local diners and food critics.</p>
                 {% if top_rated %}
                 {% for top_list in top_rated %}
-                <div class="d-flex justify-content-between border-bottom py-2">                 
+                <div class="d-flex justify-content-between border-bottom py-2">
                   <span>{{top_list.title | title}}</span>
                   <span class="text-danger">{{top_list.rating}}</span>
                 </div>
-
                 {% endfor %}
                 {% else %}
                 <div class="d-flex justify-content-between border-bottom py-2">
-                  <span>Give your votes for top rating Restaurant</span>
-                </div>
+                    <span>Give your votes for top rating Restaurant</span>
                 {% endif %}
+                
                 </div>
+                
               </div>
             </div>
           </div>
         </div>
       </div>
     </section>
-    
+
+
+
 {% endblock %}
