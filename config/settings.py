@@ -35,11 +35,13 @@ DJANGO_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.humanize'
 ]
 
 LOCAL_APPS = [
     "pages.apps.PagesConfig",
-]
+    "chefs.apps.ChefsConfig",
+    "listings.apps.ListingsConfig"]
 
 THIRD_PARTY_APPS = []
 
@@ -80,8 +82,12 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'erb10',
+        'USER': 'postgres',
+        'PASSWORD':'123456',
+        'HOST':'localhost',
+        'PORT':'5432',
     }
 }
 
@@ -128,3 +134,6 @@ STATICFILES_DIRS = [os.path.join(BASE_DIR,'config/static')]
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+MEDIA_ROOT =os.path.join(BASE_DIR,"media")
+MEDIA_URL ='/media/'

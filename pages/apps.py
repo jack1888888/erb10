@@ -1,7 +1,6 @@
-from django.urls import path
-from . import views
-app_name = "pages"
-urlpatterns = [
-    path('',views.index, name='index'),
-    path('about', views.about, name='about'),
-]
+from django.apps import AppConfig
+
+
+class PagesConfig(AppConfig):
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'pages'
