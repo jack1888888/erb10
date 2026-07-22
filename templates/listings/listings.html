@@ -32,24 +32,22 @@
 
     <section class="py-5">
       <div class="container">
-        <h2 class="mb-4">Featured Restaurants</h2>
+        <h2 class="mb-4 text-center">Featured Restaurants</h2>
         <div class="row">
           <!-- Listing 1 -->
+          {% if listings %}
+          {% for listing in listings %}
           <div class="col-md-6 col-lg-4 mb-4">
             <div class="card listing-preview">
-              <img
-                src="assets/img/homes/home-1.jpg"
-                class="card-img-top"
-                alt="restaurant"
-              />
+              <img src={{listing.photo_main.url}} class="card-img-top" alt="restaurant"/>
               <div class="card-img-overlay">
                 <h2>
-                  <span class="badge badge-danger text-white">Happy Hour</span>
+                  <span class="badge badge-danger text-white">{{listing.promo_badge_text | title}}</span>
                 </h2>
               </div>
               <div class="card-body">
                 <div class="listing-heading text-center">
-                  <h4 class="text-danger">Sushi House</h4>
+                  <h4 class="text-danger">{{listing.title}}</h4>
                   <span class="badge badge-cuisine">Japanese</span>
                   <p class="text-muted">
                     <i class="fas fa-map-marker-alt"></i> Central District
@@ -68,45 +66,38 @@
                   <div class="col-6">
                     <i class="fas fa-calendar-alt"></i> Reservations
                   </div>
-                  <div class="col-6">
-                    <i class="fas fa-star"></i> Cozy Ambiance
+                  < div class="row py-2 text-secondary">
+                    < div class="col-6"><i class="fas fa-star"></i>{{listing.rating}}</div>
+                    <div class="col-6"><i class="fas fa-clock"></i>{% if current_time >= listing.opening_hours %}}Open{% else %}Closed{% endif %}</div>
                   </div>
-                </div>
-                <div class="row py-2 text-secondary">
-                  <div class="col-6">
-                    <i class="fas fa-wifi"></i> Free Wi-Fi
+                  {% comment %} listing {% endcomment %}
+                  <a href="{% url "listings:listing" listing.id %}" class="btn btn-danger btn-block mt-3">View Details</a>
+                    </div>
                   </div>
-                  <div class="col-6">
-                    <i class="fas fa-motorcycle"></i> Delivery
                   </div>
-                </div>
-                <div class="row py-2 text-secondary">
+                  {% endfor %}
+                  {% else %}
+                  <div class=""col-md-12">
+                     <h2> No Restaurant on the list !</h2>
+                  </div>
+                  {% endif %}
+                  </div>
+                  {% if listings.has_other_pages %}
+                  <div class="row">
+                    <div class="col-md-12">
+                    <ul class=""pagination">
+                        {% if listings.has_previous %} 
                   <div class="col-6"><i class="fas fa-star"></i> 4.8</div>
                   <div class="col-6"><i class="fas fa-clock"></i> Open Now</div>
                 </div>
-                <a href="listing.html" class="btn btn-danger btn-block mt-3"
-                  >View Details</a
-                >
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="col-md-12">
-            <ul class="pagination">
-                {% if listings.has_previous %}
-              <li class="page-item">
-                <a class="page-link" href="?page={{listings.previous_page_number}}">&laquo;</a>
-              </li>
-              {% else %}
-              <li class="page-item disabled">
-                <a class="page-link" href="#">&laquo;</a>
-              </li>
+                <% if listings.has_other_pages %}
+                <div class="row">
+                 <li class="col-md-12">
+                </li>
               {% endif %}
               {% for i in listings.paginator.page_range %}
-              {% if i = listings.number %}
-              <li class="page-item" active>
+              {% if i == listings.number %}
+              <li class="page-item active">
                 <a class="page-link">{{i}}</a>
               </li>
               {% else %}
@@ -117,8 +108,13 @@
                 {% endfor %}
                 {% if listings.has_next %}
                 <li class="page-item">
-                <a class="page-link" href="#">&raquo;</a>
+                <a class="page-link" href="?page={{listings.next_page_number}}">&raquo;</a>
               </li>
+              {% else %}
+              <li li class="page-item disabled">
+               <a class="page-link" href="#">&raquo;</a>
+               </li>
+                           
             </ul>
           </div>
         </div>
