@@ -1,7 +1,10 @@
 {% extends "admin/base.html" %}
 {% load static %}
-{% blcok branding %}
-<link rel="stylesheet" type="text/css" href={% static "css/admin.css" %} />
+{% block extrahead %}
+<link rel="stylesheet" type="text/css" href="{% static 'css/admin.css' %}" />
+{% endblock %}
+{% block branding %}
+
 <span class="brands">Food Agent Admin</span>
 
-{% endblock branding %} 
+{% endblock branding %}

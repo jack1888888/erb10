@@ -35,27 +35,31 @@
         <h2 class="mb-4 text-center">Featured Restaurants</h2>
         <div class="row">
           <!-- Listing 1 -->
-         {% if listings %}
-        {% for listing in listings %}
-        <div class="col-md-6 col-lg-4 mb-4">
-        <div class="card listing-preview">
-            <img src={{listing.photo_main.url}} class="card-img-top" alt="restaurant" />
-            <div class="card-img-overlay">
-            <h2>
+          {% if listings %}
+          {% for listing in listings %}
+          <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card listing-preview">
+              <img src={{listing.photo_main.url}} class="card-img-top" alt="restaurant" />
+              <div class="card-img-overlay">
+                <h2>
                 <span class="badge badge-danger text-white"
                 >{{listing.promo_badge_text | title}}</span>
-            </h2>
-            </div>
-            <div class="card-body">
+                </h2>
+              </div>
+              <div class="card-body">
                 <div class="listing-heading text-center">
-            <h4 class="text-danger">{{listing.title | title}}</h4>
-            <span class="badge badge-cuisine">{{listing.cuisine_choices | title}}</span>
-            <p class="text-muted"><i class="fas fa-map-marker-alt"></i>{{listing.district}}</p>
-            </div>
-            <hr />
-            <div class="row py-2 text-secondary">
+                  <h4 class="text-danger">{{listing.title | title}}</h4>
+                  {% if listing.specialty.all %}
+            {% for menu in listing.specialty.all %}
+            <span class="badge badge-cuisine">{{menu.food | title}}</span>
+            {% endfor %}
+            {% endif %}
+                  <p class="text-muted"><i class="fas fa-map-marker-alt"></i>{{listing.district}}</p>
+                </div>
+                <hr />
+                <div class="row py-2 text-secondary">
               {% comment %} come back to fix the cat {% endcomment %}
-                <div class="col-6"><i class="fas fa-utensils"></i> Japanese</div>
+                <div class="col-6"><i class="fas fa-utensils"></i> {{listing.cuisine_choices}}</div>
                 <div class="col-6"><i class="fas fa-dollar-sign"></i>{{listing.price | intcomma}}</div>
             </div>
             <div class="row py-2 text-secondary">
@@ -68,8 +72,12 @@
             </div>
             <div class="row py-2 text-secondary">
                 <div class="col-6"><i class="fas fa-star"></i>{{listing.rating}}</div>
-                <div class="col-6"><i class="fas fa-clock"></i>{% if current_time >= listing.opening_hours  %}Open{% else %}Closed{% endif %}</div>
-            </div>
+                <div class="col-6"><i class="fas fa-clock"></i>{% if listing.opening_hours > listing.closing_hours %}
+                    {% if current_time >= listing.opening_hours or current_time < listing.closing_hours %}Open {% else %}Closed{% endif %}
+                    {% else %}
+                    {% if current_time >= listing.opening_hours and current_time < listing.closing hours %}Open{% else %}Closed{% endif %}
+                    {% endif %}</div>
+                            </div>
             <a href={% url "listings:listing" listing.id  %} class="btn btn-danger btn-block mt-3">View Details</a>
             </div>
         </div>
@@ -80,7 +88,7 @@
           <h2>No Resturant on the list !</h2>
         </div>  
         {% endif %}
-        </div>
+      </div>
         {% if listings.has_other_pages %}
         <div class="row">
           <div class="col-md-12">

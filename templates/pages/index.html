@@ -1,9 +1,8 @@
-
-
 {% extends "base.html" %}
-{% load humanize  %}
+{% load humanize %}
 {% block content %}
-   <!-- Showcase -->
+
+    <!-- Showcase -->
     <section id="showcase">
       <div class="container text-center">
         <div class="home-search p-5">
@@ -13,8 +12,7 @@
               Find top-rated eateries, explore local cuisine, and save your favorites in one place.
             </p>
             <div class="search">
-              {% comment %} search {% endcomment %}
-              <form action="{% url 'listings:search' %}">
+              <form action="search.html">
                 <!-- Form Row 1 -->
                 <div class="form-row">
                   <div class="col-md-4 mb-3">
@@ -25,18 +23,35 @@
                     <label class="sr-only">District</label>
                     <select name="district" class="form-control">
                       <option selected="true" disabled="disabled">District (All)</option>
-                      {% for key, value in district_choices.items %}
-                      <option value="{{key}}">{{value}}</option>
-                      {% endfor %}
-                  </select>
+                      <option value="IL">Islands</option>
+                      <option value="KT">Kwai Tsing</option>
+                      <option value="NR">North</option>
+                      <option value="SK">Sai Kung</option>
+                      <option value="ST">Sha Tin</option>
+                      <option value="TP">Tai Po</option>
+                      <option value="TW">Tsuen Wan</option>
+                      <option value="TM">Tuen Mun</option>
+                      <option value="YL">Yuen Long</option>
+                      <option value="KC">Kowloon City</option>
+                      <option value="KW">Kwun Tong</option>
+                      <option value="SS">Sham Shui Po</option>
+                      <option value="WT">Wong Tai Sin</option>
+                      <option value="YM">Yau Tsim Mong</option>
+                      <option value="CW">Central & Western</option>
+                      <option value="ER">Eastern</option>
+                      <option value="SR">Southern</option>
+                      <option value="WC">Wan Chai</option>
+                    </select>
                   </div>
                   <div class="col-md-4 mb-3">
                     <label class="sr-only">Category</label>
                     <select name="category" class="form-control">
                       <option selected="true" disabled="disabled">Category (All)</option>
-                    {% for key, value in category_choices.items %}
-                    <option value="{{key}}">{{value}}</option>
-                    {% endfor %}
+                      <option value="japanese">Japanese</option>
+                      <option value="italian">Italian</option>
+                      <option value="streetfood">Street Food</option>
+                      <option value="seafood">Seafood</option>
+                      <option value="dessert">Dessert</option>
                     </select>
                   </div>
                 </div>
@@ -46,9 +61,9 @@
                     <label class="sr-only">Price</label>
                     <select name="price" class="form-control">
                       <option selected="true" disabled="disabled">Price Range</option>
-                   {% for key,value in price_choices.items %}
-                    <option value="{{key}}">{{value}}</option>
-                    {% endfor %}
+                      <option value="budget">Budget</option>
+                      <option value="mid">Mid Range</option>
+                      <option value="premium">Premium</option>
                     </select>
                   </div>
                   <div class="col-md-6 mb-3">
@@ -72,12 +87,11 @@
         <h3 class="text-center m-5">Featured Restaurants</h3>
         <div class="row">
         <!-- Listing 1 -->
-         {% if listings %}
-          {% for listing in listings %}
+        {% if listings %}
+        {% for listing in listings %}
         <div class="col-md-6 col-lg-4 mb-4">
         <div class="card listing-preview">
-          {% comment %} home-1 {% endcomment%}
-            <img src={{listing.photo_main.url}} class="card-img-top" alt="restaurant" />
+            <img src="{{listing.photo_main.url}}"  class="card-img-top" alt="restaurant" />
             <div class="card-img-overlay">
             <h2>
                 <span class="badge badge-danger text-white"
@@ -86,42 +100,50 @@
             </div>
             <div class="card-body">
                 <div class="listing-heading text-center">
-            <h4 class="text-danger">{{listing.title | title}} </h4>
-            <span class="badge badge-cuisine">{{listing.cuisine_choices | title}}</span>
-            <p class="text-muted"><i class="fas fa-map-marker-alt"></i> {{listing.district | title}}</p>
+            <h4 class="text-danger">{{listing.title | title}}</h4>
+            {% if listing.specialty.all %}
+            {% for menu in listing.specialty.all %}
+            <span class="badge badge-cuisine">{{menu.food | title}}</span>
+            {% endfor %}
+            {% endif %}
+            <p class="text-muted"><i class="fas fa-map-marker-alt"></i> {{listing.district}}</p>
             </div>
             <hr />
             <div class="row py-2 text-secondary">
-                <div class="col-6"><i class="fas fa-utensils"></i> {{listing.cuisine_choices | title}}</div>
+              {% comment %} come back to fix the cat {% endcomment %}
+                <div class="col-6"><i class="fas fa-utensils"></i> {{listing.cuisine.choices | title}}</div>
                 <div class="col-6"><i class="fas fa-dollar-sign"></i>{{listing.price | intcomma}}</div>
             </div>
             <div class="row py-2 text-secondary">
-                <div class="col-6"><i class="fas fa-calendar-alt"></i>{% if listing.accept_reservation %} accepted {% else %} walk in only {% endif %}</div>
-                <div class="col-6"><i class="fas fa-star"></i> Cozy Ambiance</div>
+                <div class="col-6"><i class="fas fa-calendar-alt"></i>{% if listing.accepts_reservations %} Accept{% else %} Walk-in{% endif %}</div>
+                <div class="col-6"><i class="fas fa-star"></i> {{listing.ambiance_note}}</div>
             </div> 
             <div class="row py-2 text-secondary">
-                <div class="col-6"><i class="fas fa-wifi"></i> {% if listing.has_wifi %} Free Wifi {% else %} Not Available {% endif %}</div>
-                <div class="col-6"><i class="fas fa-motorcycle"></i> {{listing.has_delivery}}</div>
+                <div class="col-6"><i class="fas fa-wifi"></i> {% if listing.has_wifi %}Free Wifi{% else %}Not Ava.{% endif %}</div>
+                <div class="col-6"><i class="fas fa-motorcycle"></i> {% if listing.has_delivery %}Delivery{% else %}Not Ava.{% endif %}</div>
             </div>
             <div class="row py-2 text-secondary">
                 <div class="col-6"><i class="fas fa-star"></i> {{listing.rating}}</div>
-                <div class="col-6"><i class="fas fa-clock"></i> {% if current_time >= listing.opening_hours %}Opened {% else %} Closed {% endif %}</div>
-            </div>
-            {% comment %} listing {% endcomment %}
-            <a href={% url 'listings:listing' listing.id %} class="btn btn-danger btn-block mt-3">View Details</a>
-            </div>
-            </div>
-            </div>
-        {% endfor %}
+                <div class="col-6"><i class="fas fa-clock"></i>{% if listing.opening_hours > listing.closing_hours %}
+          {% if current_time >= listing.opening_hours or current_time < listing.closing_hours %}Open{% else %}Closed{% endif %}
         {% else %}
-        <div class="col-md-12">
-          <h2>No Restaurant on the list !</h2>
+            {% if current_time >= listing.opening_hours and current_time < listing.closing_hours %}Open{% else %}Closed{% endif%}
+        {% endif %}</div>
+                </div>
+            {% comment %} listing {% endcomment %}
+            <a href={% url "listings:listing" listing.id %} class="btn btn-danger btn-block mt-3">View Details</a>
+            </div>
+          </div>
+          </div>
+          {% endfor %}
+          {% else %}
+          <div class="col-md-12">
+            <p>No Restaurant on the list !</p>
+          </div>
+          {% endif %}
+          </div>
         </div>
-        {% endif %}
-          
-        </div>
-      </div>
-    </section>
+      </section>
 <!-- About-food -->
     <section id="about-food" class="py-5 bg-white">
       <div class="container">
@@ -151,19 +173,15 @@
                 {% endfor %}
                 {% else %}
                 <div class="d-flex justify-content-between border-bottom py-2">
-                    <span>Give your votes for top rating Restaurant</span>
+                  <span>Give your votes for top rating Restaurant</span>
+
                 </div>
                 {% endif %}
-                
                 </div>
-                
               </div>
             </div>
           </div>
         </div>
-      </div>
     </section>
-
-
-
+    
 {% endblock %}

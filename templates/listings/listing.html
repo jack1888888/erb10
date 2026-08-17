@@ -2,7 +2,7 @@
 {% load static %}
 {% load humanize %}
 {% block content %}
-    <section id="showcase-inner" class="py-5 text-white">
+   <section id="showcase-inner" class="py-5 text-white">
       <div class="container">
         <div class="row text-center">
           <div class="col-md-12">
@@ -13,7 +13,7 @@
           </div>
         </div>
       </div>
- </section>
+</section>
     <!-- Breadcrumb -->
     <section id="bc" class="mt-3">
       <div class="container">
@@ -23,13 +23,14 @@
               <a href={% url "pages:index" %} class="text-danger">Home</a>
             </li>
             <li class="breadcrumb-item">
-              <a href={% url "listing:index" %} class="text-danger">Restaurants</a>
+              <a href={% url "listings:index" %} class="text-danger">Restaurants</a>
             </li>
             <li class="breadcrumb-item active">{{listing.title | title}}</li>
           </ol>
         </nav>
       </div>
     </section>
+    {% include 'partials/_alert.html'%}
     <!-- Listing -->
     <section id="listing" class="py-4">
       <div class="container">
@@ -44,7 +45,7 @@
               class="img-main img-fluid mb-3"
             />
             <div class="row mb-5 thumbs">
-                {% if listing.photo_1 %}                
+            {% if listing.photo_1 %}
               <div class="col-md-2">
                 <a
                   href={{listing.photo_1.url}}
@@ -57,8 +58,8 @@
                   />
                 </a>
               </div>
-              {% endif %}
-                {% if listing.photo_2 %}                   
+            {% endif %}
+             {% if listing.photo_2 %}
               <div class="col-md-2">
                 <a
                   href={{listing.photo_2.url}}
@@ -71,8 +72,8 @@
                   />
                 </a>
               </div>
-             {% endif %}
-                {% if listing.photo_3 %}      
+            {% endif %}
+             {% if listing.photo_3 %}
               <div class="col-md-2">
                 <a
                   href={{listing.photo_3.url}}
@@ -86,7 +87,7 @@
                 </a>
               </div>
             {% endif %}
-                {% if listing.photo_4 %}    
+            {% if listing.photo_4 %}
               <div class="col-md-2">
                 <a
                   href={{listing.photo_4.url}}
@@ -99,8 +100,8 @@
                   />
                 </a>
               </div>
-           {% endif %}
-                {% if listing.photo_5 %}   
+            {% endif %}
+            {% if listing.photo_5 %}
               <div class="col-md-2">
                 <a
                   href={{listing.photo_5.url}}
@@ -113,8 +114,8 @@
                   />
                 </a>
               </div>
-          {% endif %}
-                {% if listing.photo_6 %}
+            {% endif %}
+            {% if listing.photo_6 %}
               <div class="col-md-2">
                 <a
                   href={{listing.photo_6.url}}
@@ -127,6 +128,7 @@
                   />
                 </a>
               </div>
+            {% endif %}
             </div>
 
             <div class="row mb-5 fields">
@@ -137,12 +139,16 @@
                     <span class="float-right">{{listing.cuisine_choices}}</span>
                   </li>
                   <li class="list-group-item text-secondary">
-                    <i class="fas fa-dollar-sign"></i> {{listing.price | intcomma}}
-                    <span class="float-right">$$$</span>
+                    <i class="fas fa-dollar-sign"></i> Price Range:
+                    <span class="float-right">${{listing.price | intcomma}}</span>
                   </li>
                   <li class="list-group-item text-secondary">
                     <i class="fas fa-clock"></i> Open Status:
-                    <span class="float-right">{% if current_time >= listing.opening_hours %}Open Now{% else %}Closed{% endif %}</span>
+                    <span class="float-right">{% if listing.opening_hours > listing.closing_hours %}
+                      {% if current_time >= listing.opening_hours or current_time < listing.closing_hours %}Open Now{% else %}Closed{% endif %}
+                    {% else %}
+                    {% if current_time >= listing.opening_hours and current_time < listing.closing hours %}Open Now{% else%}Closed{% endif %}
+                    {% endif %}</span>
                   </li>
                   <li class="list-group-item text-secondary">
                     <i class="fas fa-wifi"></i> Amenities:
@@ -157,12 +163,12 @@
                     <span class="float-right">{{listing.rating}}</span>
                   </li>
                   <li class="list-group-item text-secondary">
-                    <i class="fas fa-map-marker-alt"></i> District:
+                    <i class="fas fa-map-marker-alt"></i> Address:
                     <span class="float-right">{{listing.address}}</span>
                   </li>
                   <li class="list-group-item text-secondary">
                     <i class="fas fa-calendar-alt"></i> Opening Hours:
-                    <span class="float-right">{{listing.opening_hours}} - 23:00</span>
+                    <span class="float-right">{{listing.opening_hours}} - {{listing.closing_hours}}</span>
                   </li>
                   <li class="list-group-item text-secondary">
                     <i class="fas fa-phone"></i> Contact:
@@ -175,16 +181,18 @@
             <div class="row mb-5">
               <div class="col-md-12">
                 <h3 class="mb-3">Description</h3>
+                {% if listing.room_type.all %}
+                {% for room_tag in listing.room_type.all %}
+                <span class="badge badge-success">{{room_tag.name | title}} </span>
+                {% endfor %}
+                {% endif %}
                 <p>
                 {{listing.description}}
-                <p>
-                  Located in the heart of the city, the restaurant combines
-                  modern decor with authentic Japanese flavors and attentive
-                  service.
                 </p>
               </div>
             </div>
           </div>
+
           <div class="col-md-3">
             <div class="card mb-3">
               <div class="card-body">
@@ -226,22 +234,37 @@
             </button>
           </div>
           <div class="modal-body">
-            <form>
+            <form action="{% url 'contacts:contact' %}" method="POST">
+              {% csrf_token %}
               <div class="form-group">
-                <label for="property_name" class="col-form-label"
+                <input type="hidden" name="listing_id" value="{{listing.id}}" />
+                <input type="hidden" name="address" value="{{listing.address}}" />
+                <input type="hidden" name="chef_email" value="{{listing.chef.email}}" />
+                {% if user.is_authenticated %}
+                <input type="hidden" name="user_id" value="{{user.id}}" />
+                {% else %}
+                <input type=""hidden" name=""user_id" value="0" />
+                {% endif %}
+                <label for="Restaurant" class="col-form-label"
                   >Restaurant:</label
                 >
                 <input
                   type="text"
                   name="listing"
                   class="form-control"
-                  value="Sushi House"
-                  disabled
+                  value="{{listing.title | title}}"
+                  readonly
                 />
               </div>
               <div class="form-group">
                 <label for="name" class="col-form-label">Name:</label>
-                <input type="text" name="name" class="form-control" required />
+                <input type="text" name="name" class="form-control" required 
+                {% if user.is_authenticated %}
+                value="{{user.name}}" readonly
+                {% else %}
+                required
+                {% endif %}
+                />
               </div>
               <div class="form-group">
                 <label for="email" class="col-form-label">Email:</label>
@@ -271,18 +294,4 @@
         </div>
       </div>
     </div>
-
-    <!-- Footer -->
-    <footer id="main-footer" class="bg-dark text-white text-center py-4">
-      Food Agent. Copyright &copy;
-      <span class="year"></span> Discover your next favorite meal.
-    </footer>
-
-    <script src="assets/js/jquery-3.3.1.min.js"></script>
-    <script src="assets/js/bootstrap.bundle.min.js"></script>
-    <script src="assets/js/main.js "></script>
-    <script src="assets/js/lightbox.min.js"></script>
-  </body>
-</html>
-
 {% endblock %}

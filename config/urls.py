@@ -14,18 +14,19 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+
 from django.contrib import admin
 from django.urls import path,include
 from django.conf import settings
 from django.conf.urls.static import static
 from debug_toolbar.toolbar import debug_toolbar_urls
-
 urlpatterns = [
     path('',include("pages.urls", namespace='pages')),
-    path('listings/',include("listings.urls", namespace="listings")),
+    path('listings/',include("listings.urls", namespace='listings')),
+    path('contacts/',include("contacts.urls", namespace="contacts")),
+    path('accounts/',include("accounts.urls", namespace='accounts')), 
     path("admin/", admin.site.urls),
-] + static(settings.MEDIA_URL,
-document_root=settings.MEDIA_ROOT) + debug_toolbar_urls()
+] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) + debug_toolbar_urls()
 
 admin.site.site_header = "Food Agent Admin"
 admin.site.site_title = "Food Agent Admin Portal"

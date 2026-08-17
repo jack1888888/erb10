@@ -3,8 +3,8 @@ from django.db import models
 # Create your models here.
 class Chef(models.Model):
     name = models.CharField(max_length=200)
-    potrait = models.ImageField(upload_to='photos/%Y/%m/%d/') #potrait
-    bio = models.TextField(blank=True) #bio
+    portrait = models.ImageField(upload_to='photos/%Y/%m/%d/')  # portrait
+    bio = models.TextField(blank=True)  # bio
     phone = models.CharField(max_length=20)
     email = models.CharField(max_length=50)
     is_mvp = models.BooleanField(default=False)
